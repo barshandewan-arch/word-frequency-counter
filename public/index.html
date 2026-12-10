@@ -1,0 +1,169 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Word Frequency Counter</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=JetBrains+Mono:wght@500;600&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="/styles.css" />
+</head>
+<body>
+  <nav class="navbar">
+    <div class="brand">
+      <span class="brand-badge">WF</span>
+      <span>Word Frequency Counter</span>
+    </div>
+    <div class="nav-actions">
+      <span class="user-pill" id="user-pill">Guest Mode</span>
+      <a href="/login.html" class="btn btn-primary btn-sm" id="login-link">Sign In</a>
+      <button type="button" class="btn btn-secondary btn-sm hidden" id="logout-btn">Sign Out</button>
+    </div>
+  </nav>
+
+  <main class="container">
+    <header class="hero">
+      <h1>Analyze Word Frequencies in Seconds</h1>
+      <p>
+        Paste any text or upload a <code>.txt</code> file to count word occurrences, identify the most frequent words, and save your analysis history to Supabase.
+      </p>
+    </header>
+
+    <div id="status-banner" class="alert alert-info hidden"></div>
+
+    <div class="grid-main">
+      <!-- Left: Text Input & Controls -->
+      <section class="card">
+        <div class="card-header">
+          <h2 class="card-title">Input Text</h2>
+          <div class="btn-group">
+            <button type="button" class="btn btn-secondary btn-sm" id="sample-btn">Load Sample</button>
+            <label class="btn btn-secondary btn-sm" style="cursor: pointer;">
+              Upload .txt
+              <input type="file" id="file-input" accept=".txt,text/plain" class="hidden" />
+            </label>
+            <button type="button" class="btn btn-secondary btn-sm" id="clear-btn">Clear</button>
+          </div>
+        </div>
+
+        <textarea
+          id="text-input"
+          placeholder="Paste or type your paragraph, essay, article, or code comments here..."
+        ></textarea>
+
+        <div class="controls-row">
+          <div class="options-group">
+            <label>
+              Top N:
+              <select id="top-n">
+                <option value="5" selected>5</option>
+                <option value="10">10</option>
+                <option value="15">15</option>
+                <option value="25">25</option>
+              </select>
+            </label>
+            <label>
+              <input type="checkbox" id="ignore-stop-words" />
+              Ignore common stop words
+            </label>
+            <label id="save-history-wrap" class="hidden">
+              <input type="checkbox" id="save-history" checked />
+              Save to Supabase
+            </label>
+          </div>
+
+          <button type="button" class="btn btn-primary" id="analyze-btn">
+            Analyze Text
+          </button>
+        </div>
+      </section>
+
+      <!-- Right: Top Frequent Words Chart -->
+      <section class="card">
+        <div class="card-header">
+          <h2 class="card-title">Most Frequent Words</h2>
+          <button type="button" class="btn btn-secondary btn-sm hidden" id="export-csv-btn">
+            Export CSV
+          </button>
+        </div>
+        <div id="top-words-container" class="bar-list">
+          <div class="empty-state">
+            Click <strong>Analyze Text</strong> to see the most frequent words.
+          </div>
+        </div>
+      </section>
+    </div>
+
+    <!-- Summary Metrics -->
+    <section class="stats-grid" id="stats-grid">
+      <div class="stat-card">
+        <div class="stat-label">Total Words</div>
+        <div class="stat-value" id="stat-total">0</div>
+      </div>
+      <div class="stat-card">
+        <div class="stat-label">Unique Words</div>
+        <div class="stat-value" id="stat-unique">0</div>
+      </div>
+      <div class="stat-card">
+        <div class="stat-label">Sentences</div>
+        <div class="stat-value" id="stat-sentences">0</div>
+      </div>
+      <div class="stat-card">
+        <div class="stat-label">Characters</div>
+        <div class="stat-value" id="stat-chars">0</div>
+      </div>
+      <div class="stat-card">
+        <div class="stat-label">Read Time</div>
+        <div class="stat-value" id="stat-readtime">0s</div>
+      </div>
+    </section>
+
+    <!-- Bottom Grid: All Words Table + Saved History -->
+    <div class="grid-main">
+      <section class="card">
+        <div class="card-header">
+          <h2 class="card-title">All Word Occurrences</h2>
+          <input
+            type="text"
+            id="word-filter"
+            placeholder="Filter words..."
+            style="width: 180px;"
+          />
+        </div>
+        <div class="table-wrap">
+          <table>
+            <thead>
+              <tr>
+                <th>#</th>
+                <th>Word</th>
+                <th>Count</th>
+                <th>Share</th>
+              </tr>
+            </thead>
+            <tbody id="words-table-body">
+              <tr>
+                <td colspan="4" class="empty-state">No words analyzed yet.</td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+      </section>
+
+      <section class="card">
+        <div class="card-header">
+          <h2 class="card-title">Saved History (Supabase)</h2>
+          <button type="button" class="btn btn-secondary btn-sm" id="refresh-history-btn">Refresh</button>
+        </div>
+        <div id="history-container" class="history-list">
+          <div class="empty-state">
+            <a href="/login.html">Sign in</a> to save and view your past analyses.
+          </div>
+        </div>
+      </section>
+    </div>
+  </main>
+
+  <script src="/app.js"></script>
+</body>
+</html>

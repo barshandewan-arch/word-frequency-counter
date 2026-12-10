@@ -1,36 +1,24 @@
+"""Command-line interface for the Word Frequency Counter."""
 
-text = input("Type something here: ")
+from api.analyzer import analyze_text
 
 
-text = text.lower()
+def main() -> None:
+    text = input("Type something here: ")
+    result = analyze_text(text=text, top_n=5)
 
-words_list = text.split()
+    print("\n--- Word Frequency Counter ---")
+    if not result["all_words"]:
+        print("No valid words found in the input text.")
+        return
 
-clean_words = []
-for word in words_list:
+    for item in result["all_words"]:
+        print(f"Word: {item['word']} | Count: {item['count']}")
 
-    clean_word = ''
-    for char in word:
-        if char.isalpha():
-            clean_word += char
-        else:
-            break # Stop adding symbols
-    clean_words.append(clean_word)
+    print("\n--- Top 5 Most Frequent Words ---")
+    for item in result["top_words"]:
+        print(f"{item['word']}: {item['count']}")
 
-word_count = {}
-for word in clean_words:
-    # If word exists, add 1 to its count. Else, set it to 1.
-    if word in word_count:
-        word_count[word] += 1
-    else:
-        word_count[word] = 1
-print("\n--- Word Frequency Counter ---")
-for word, count in sorted(word_count.items(), key=lambda x: x[1], reverse=True):
-    print(f"Word: {word} | Count: {count}")
 
-# Find the TOP most common words
-top_words = sorted(word_count.items(), key=lambda x: x[1], reverse=True)[:5]
-
-print("\n--- Top 5 Most Frequent Words ---")
-for word, count in top_words:
-    print(f"{word}: {count}")
+if __name__ == "__main__":
+    main()
