@@ -5,6 +5,7 @@ Serves API routes under /api/* for Vercel serverless deployment and local dev.
 
 from pathlib import Path
 from typing import Optional
+from urllib.parse import parse_qsl, urlencode
 
 from fastapi import FastAPI, Header, HTTPException
 from fastapi.middleware.cors import CORSMiddleware
@@ -20,6 +21,22 @@ app = FastAPI(
     description="Python FastAPI backend with Supabase Auth & PostgreSQL persistence.",
     version="1.0.0",
 )
+
+
+@app.middleware("http")
+async def vercel_rewrite_path_middleware(request, call_next):
+    """Restore original /api/... path when Vercel rewrites to /api/index.py?__v_path=..."""
+    v_path = request.query_params.get("__v_path")
+    if v_path:
+        clean_path = v_path.lstrip("/")
+        request.scope["path"] = f"/api/{clean_path}"
+        request.scope["raw_path"] = request.scope["path"].encode("utf-8")
+        filtered_qs = [
+            (k, v) for k, v in parse_qsl(request.scope.get("query_string", b"").decode("utf-8"))
+            if k != "__v_path"
+        ]
+        request.scope["query_string"] = urlencode(filtered_qs).encode("utf-8")
+    return await call_next(request)
 
 app.add_middleware(
     CORSMiddleware,
